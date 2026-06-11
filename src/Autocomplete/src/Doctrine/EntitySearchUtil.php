@@ -45,7 +45,7 @@ class EntitySearchUtil
             // escape the LIKE wildcards "%" and "_" (and the escape char "\")
             // so a user-supplied wildcard cannot broaden the search; paired
             // with the "ESCAPE '\'" clause on the LIKE expression below
-            'text_query' => '%'.addcslashes($lowercaseQuery, '\\%_').'%',
+            'text_query' => '%'.$queryBuilder->getEntityManager()->getConnection()->getDatabasePlatform()->escapeStringForLike($lowercaseQuery, '\\').'%',
             'words_query' => explode(' ', $lowercaseQuery),
         ];
 
@@ -124,7 +124,7 @@ class EntitySearchUtil
                 $queryBuilder->setParameter('query_for_uuids', $dqlParameters['uuid_query'], 'ulid');
             } elseif ($isTextProperty) {
                 // ESCAPE '\' so the backslash-escaped wildcards in :query_for_text are treated literally
-                $expressions[] = \sprintf("LOWER(%s.%s) LIKE :query_for_text ESCAPE '\\'", $entityName, $propertyName);
+                $expressions[] = \sprintf('LOWER(%s.%s) LIKE :query_for_text', $entityName, $propertyName);
                 $queryBuilder->setParameter('query_for_text', $dqlParameters['text_query']);
 
                 $expressions[] = $queryBuilder->expr()->in(\sprintf('LOWER(%s.%s)', $entityName, $propertyName), ':query_as_words');
